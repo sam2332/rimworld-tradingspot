@@ -15,19 +15,6 @@ namespace TradingSpot
 
         public TradingSpot()
         {
-            if (Current.Game.CurrentMap != null)
-            {
-                foreach (Building b in Current.Game.CurrentMap.listerBuildings.allBuildingsColonist)
-                {
-                    if (b.def.defName.Equals("TradingSpot"))
-                    {
-                        b.Destroy(DestroyMode.Vanish);
-                        Messages.Message("TradingSpot.AlreadyOnMap".Translate(), MessageTypeDefOf.NegativeEvent);
-                        break;
-                    }
-                }
-            }
-
             foreach (ModMetaData d in ModsConfig.ActiveModsInLoadOrder)
             {
                 this.hasHospitality = false;
@@ -77,6 +64,23 @@ namespace TradingSpot
                         }
                     }
                 }            }
+        }
+
+        public override void SpawnSetup(Map map, bool respawningAfterLoad)
+        {
+            base.SpawnSetup(map, respawningAfterLoad);
+            if (respawningAfterLoad)
+                return;
+
+            foreach (Building b in map.listerBuildings.allBuildingsColonist)
+            {
+                if (b != this && b.def == this.def)
+                {
+                    b.Destroy(DestroyMode.Vanish);
+                    Messages.Message("TradingSpot.AlreadyOnMap".Translate(), MessageTypeDefOf.NegativeEvent);
+                    break;
+                }
+            }
         }
 
         private bool CheckVisitor(LordJob lordJob)
